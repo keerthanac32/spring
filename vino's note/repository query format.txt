@@ -1,0 +1,61 @@
+🔍 Why findByProduct_ProdId?
+You're working with this model structure:
+
+java
+Copy
+Edit
+@Entity
+public class CollectionStore {
+    @ManyToOne
+    @JoinColumn(name = "productId")
+    private Product product;
+}
+You want to find all collections related to a specific product by the product's prodId.
+
+In Spring Data JPA, method names like:
+
+java
+Copy
+Edit
+List<CollectionStore> findByProduct_ProdId(Long productId);
+get automatically converted into this JPQL query under the hood:
+
+sql
+Copy
+Edit
+SELECT c FROM CollectionStore c WHERE c.product.prodId = :productId
+🧠 How Spring interprets it:
+Part	Meaning
+findBy	Start of a query method
+Product	Navigates to the product field (the @ManyToOne relationship)
+_ProdId	Goes into the prodId field of the product object
+
+So findByProduct_ProdId() means:
+
+Find all CollectionStore where the product.prodId equals a given value.
+
+✅ Alternatives?
+Yes, you can customize the query if you don’t want to use that naming convention:
+
+java
+Copy
+Edit
+@Query("SELECT c FROM CollectionStore c WHERE c.product.prodId = :productId")
+List<CollectionStore> getCollectionsByProductId(@Param("productId") Long productId);
+But using derived method names like findByProduct_ProdId is:
+
+Clean
+
+Readable
+
+Less error-prone (Spring generates the query for you)
+
+🧩 Summary:
+findByProduct_ProdId is based on Spring Data JPA's property navigation.
+
+It matches CollectionStore.product.prodId
+
+If you use the correct naming, Spring will auto-generate the SQL — no query writing needed.
+
+Use custom @Query only when things get complex (joins, subqueries, etc.)
+

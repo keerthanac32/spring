@@ -1,0 +1,74 @@
+✅ 1. RandomStringUtils.randomAlphanumeric(int count)
+🔹 From Apache Commons Lang
+🔹 Generates a random string with letters and numbers only
+🔹 You can customize characters if needed
+
+👉 Examples:
+
+// Letters + Numbers, length 12
+String alphanumeric = RandomStringUtils.randomAlphanumeric(12);
+
+// Letters only
+String lettersOnly = RandomStringUtils.random(12, true, false);
+
+// Numbers only
+String numbersOnly = RandomStringUtils.random(12, false, true);
+
+// Custom characters only (e.g., just vowels)
+String custom = RandomStringUtils.random(10, "aeiouAEIOU123");
+✅ You control the length and character set
+❗ You must include the Apache Commons Lang library:
+
+
+<!-- In your pom.xml if using Maven -->
+<dependency>
+    <groupId>org.apache.commons</groupId>
+    <artifactId>commons-lang3</artifactId>
+    <version>3.12.0</version> <!-- or latest -->
+</dependency>
+✅ 2. UUID.randomUUID()
+🔹 Built-in Java class
+🔹 Generates a 128-bit unique identifier (with dashes)
+🔹 Not customizable – always 36 characters (32 + 4 dashes)
+
+👉 Example:
+String uuid = UUID.randomUUID().toString();
+String cleanUUID = uuid.replace("-", ""); // 32 characters
+✅ Great for unique tokens, but
+❌ Not suitable for passwords (too long, fixed format, no customization)
+
+✅ Best for Passwords?
+You should not use UUID for passwords. It's not meant for that.
+
+👉 For password generation, use:
+
+
+RandomStringUtils.random(12, true, true); // Letters + numbers
+Or better, define your own secure character set:
+
+String password = RandomStringUtils.random(12, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$");
+✅ You can even include symbols if needed
+✅ You control length and complexity
+✅ Combine with BCrypt encoding for secure storage
+
+🔐 Best Practice for Password Generation
+If you want strong passwords, use SecureRandom with a custom set:
+
+import java.security.SecureRandom;
+
+public class StrongPasswordGenerator {
+    private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*";
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    public static String generate(int length) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            sb.append(CHARACTERS.charAt(RANDOM.nextInt(CHARACTERS.length())));
+        }
+        return sb.toString();
+    }
+}
+✅ Final Recommendation
+Use Case	Recommended Method
+Temporary tokens	UUID.randomUUID()
+Simple strings	RandomStringUtils.random(...)

@@ -1,0 +1,49 @@
+✅ First: What's the difference between @Bean and @Component?
+Feature	@Component	@Bean
+Usage	Put on class	Put on method inside a @Configuration class
+Who creates it?	Spring auto-scans & creates object	You manually define and return the object
+Where used?	For your own classes (Service, Repo, etc)	For third-party classes or manual setups
+Injection	Use @Autowired to inject	Use @Autowired to inject
+
+✅ So why use @Component?
+@Component tells Spring:
+
+“Hey, this class is a Spring-managed bean — you scan and create it for me.”
+
+Example:
+
+@Component
+public class GenerateKeys {
+    // Spring will create and manage this class automatically
+}
+Then you can inject it like this:
+
+@Autowired
+GenerateKeys keys;
+✅ Why use @Bean?
+You use @Bean when:
+
+You don't own the class (like BCryptPasswordEncoder, JwtEncoder, etc.)
+
+You want full control over how it’s constructed
+
+Example:
+
+@Configuration
+public class WebSecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(); // you control how it's built
+    }
+}
+Then use it like this:
+
+@Autowired
+PasswordEncoder passwordEncoder;
+🧠 So what's the key takeaway?
+Use @Component on your own classes to let Spring auto-discover and manage them
+
+Use @Bean to manually construct and register beans (like libraries or configs)
+
+Both can be injected using @Autowired — they’re just created differently

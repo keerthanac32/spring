@@ -1,0 +1,74 @@
+# ✅ 1xx: Informational
+100 Continue – Client can continue with request
+101 Switching Protocols – Server is switching protocols
+102 Processing – Server received and is processing (WebDAV)
+
+# ✅ 2xx: Success
+200 OK – Request succeeded
+201 Created – Resource created successfully
+202 Accepted – Request accepted, processing later
+203 Non-Authoritative Information – Meta info from another source
+204 No Content – Success, but no content to return
+205 Reset Content – Reset the form/view
+206 Partial Content – Partial response for range requests
+
+# ⚠️ 3xx: Redirection
+300 Multiple Choices – Multiple options for the resource
+301 Moved Permanently – URL moved permanently
+302 Found – Temporary redirection
+303 See Other – See another URL using GET
+304 Not Modified – No changes since last request
+307 Temporary Redirect – Same method to different URL
+308 Permanent Redirect – Same as 301 but doesn't change method
+
+# ❌ 4xx: Client Errors
+400 Bad Request – Malformed request
+401 Unauthorized – Authentication required
+402 Payment Required – Reserved (used in some APIs)
+403 Forbidden – Authenticated but not authorized
+404 Not Found – Resource not found
+405 Method Not Allowed – HTTP method not allowed
+406 Not Acceptable – Cannot return acceptable response
+408 Request Timeout – Client took too long
+409 Conflict – Resource conflict (e.g., duplicate)
+410 Gone – Resource is permanently gone
+411 Length Required – Content length missing
+413 Payload Too Large – Request too big
+414 URI Too Long – URL too long
+415 Unsupported Media Type – Format not supported
+422 Unprocessable Entity – Validation failed (used in REST APIs)
+429 Too Many Requests – Rate limit exceeded
+
+# ❌ 5xx: Server Errors
+500 Internal Server Error – Generic server crash [It’s like the server saying:
+"Something went wrong, but I’m not sure exactly what."]
+501 Not Implemented – Feature not supported
+502 Bad Gateway – Invalid response from upstream server
+503 Service Unavailable – Server is down or overloaded
+504 Gateway Timeout – Upstream server timeout
+505 HTTP Version Not Supported – Version not supported
+
+
+POSSIBLE STATUS CODE FOR CRUD
++-----------+----------------+--------+--------------------------+
+| Operation | Status         | Method | Code                     |
++-----------+----------------+--------+--------------------------+
+| READ      | Successful     | GET    | 200 OK                   |
+|           | Not Found      | GET    | 404 Not Found            |
+|           | Failure        | GET    | 500 Internal Server Error|
++-----------+----------------+--------+--------------------------+
+| DELETE    | Successful     | DELETE | 200 OK / 204 No Content  |
+|           | Not Found      | DELETE | 404 Not Found            |
+|           | Failure        | DELETE | 500 Internal Server Error|
++-----------+----------------+--------+--------------------------+
+| CREATE    | Successful     | POST   | 201 Created              |
+|           | Data Error     | POST   | 400 Bad Request          |
+|           | Failure        | POST   | 500 Internal Server Error|
++-----------+----------------+--------+--------------------------+
+| UPDATE    | Successful     | PUT    | 200 OK                   |
+|           | Data Error     | PUT    | 400 Bad Request          |
+|           | Not Found      | PUT    | 404 Not Found            |
+|           | Failure        | PUT    | 500 Internal Server Error|
++-----------+----------------+--------+--------------------------+
+
+

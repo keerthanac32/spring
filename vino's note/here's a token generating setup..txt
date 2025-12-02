@@ -1,0 +1,106 @@
+here's a token generating setup.
+
+CONFIG:
+
+package com.ecommerce.closetculture.config.keygenerator;
+
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+
+import org.springframework.context.annotation.Configuration;
+
+import com.nimbusds.jose.jwk.RSAKey;
+
+@Configuration
+public class GenerateKeys {
+
+    public RSAKey rsaKey;
+    public RSAPublicKey rsaPublicKey;
+    public RSAPrivateKey rsaPrivateKey;
+
+    //this create the kry pair
+    public KeyPair generateKeyPair() {
+        try {
+            KeyPairGenerator keypair = KeyPairGenerator.getInstance("RSA");
+            keypair.initialize(2048);
+            return keypair.generateKeyPair();
+        } catch (NoSuchAlgorithmException algoErr) {
+            algoErr.printStackTrace();
+            throw new RuntimeException("no RSA algorithm exist");
+        }
+    }
+
+    //this creates the rsakey using the above key pair
+    public RSAKey rsaKeyGenerator(){
+
+        KeyPair keypair = generateKeyPair();
+        rsaPublicKey = (RSAPublicKey)keypair.getPublic();
+        rsaPrivateKey = (RSAPrivateKey)keypair.getPrivate();
+
+        return new RSAKey.Builder(rsaPublicKey).privateKey(rsaPrivateKey).build();
+
+    }
+}
+
+SERVICE:
+
+package com.example.security.service;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.stream.Collectors;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.stereotype.Service;
+
+@Service
+public class TokenService {
+
+    private final JwtEncoder jwtEncoder;
+
+    public TokenService(JwtEncoder jwtEncoder) {
+        this.jwtEncoder = jwtEncoder;
+    }
+
+    public String generateToken(Authentication authentication) {
+        Instant now = Instant.now();
+
+        String scope = authentication.getAuthorities().stream()
+                .map(a -> a.getAuthority())
+                .collect(Collectors.joining(" "));
+
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("self")
+                .issuedAt(now)
+                .expiresAt(now.plus(1, ChronoUnit.HOURS))
+                .subject(authentication.getName())
+                .claim("scope", scope)
+                .build();
+
+        return jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+    }
+}
+
+WEBCONFIG:
+
+@Autowired
+    GenerateKeys generatedkeys;
+
+    public JWKSource<SecurityContext> jwkSet(RSAKey rsaKey) {
+        return new ImmutableJWKSet<SecurityContext>(new JWKSet(rsaKey));
+    }
+
+    public JwtEncoder jwtEncoder() {
+        return new NimbusJwtEncoder(jwkSet(generatedkeys.rsaKey));
+    }
+
+    public JwtDecoder jwtDecoder() {
+        return NimbusJwtDecoder.withPublicKey(generatedkeys.rsaPublicKey).build();
+    }
+
+    
+    

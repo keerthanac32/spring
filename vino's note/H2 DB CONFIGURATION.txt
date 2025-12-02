@@ -1,0 +1,33 @@
+H2 DB CONFIGURATION 
+
+DB CONFIG
+
+--> Db - url
+--> DrivaerCLass JDBC DriverClass
+--> username
+--> password
+--> dialect
+
+DB CONSOLE
+
+--> Enable console - true/false
+--> console url - * 
+--> allow others web 
+--> ddl.auto - create-drop, update,...
+
+
+---------------------------------------------------
+#h2:db settings
+spring.datasource.url=jdbc:h2:file:./db/restdb
+spring.datasource.driverClassName=org.h2.Driver
+spring.datasource.username=vino
+spring.datasource.password=vino
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect
+
+#db-console
+spring.h2.console.enabled=true
+spring.h2.console.path=/h2console
+spring.h2.console.settings.web-allow-others=false
+
+#local h2 table setup on startup
+spring.jpa.hibernate.ddl-auto=create-drop

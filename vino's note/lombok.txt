@@ -1,0 +1,52 @@
+lombok:
+Use @RequiredArgsConstructor with @NonNull (Best for your case)
+This generates a constructor only for the fields marked with @NonNull.
+
+import lombok.Data;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import jakarta.persistence.*;
+
+@Data
+@RequiredArgsConstructor
+public class Account {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    Long accId;
+
+    @NonNull
+    String name;
+
+    @NonNull
+    String email;
+
+    @NonNull
+    String password;
+
+    String authority;
+}
+✅ Now Lombok will generate:
+
+
+public Account(String name, String email, String password) {
+    this.name = name;
+    this.email = email;
+    this.password = password;
+}
+
+----------------------------------------------------------------------------------------------------------------------------------
+
+Use @Builder for more flexibility (good for bigger models)
+
+@Builder
+public class Account {
+    ...
+}
+Then you can create objects like:
+
+Account acc = Account.builder()
+    .name("John")
+    .email("john@example.com")
+    .password("secret")
+    .build();

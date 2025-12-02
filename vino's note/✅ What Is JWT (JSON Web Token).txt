@@ -1,0 +1,74 @@
+✅ What Is JWT (JSON Web Token)?
+A JWT is a compact, self-contained way to represent user identity information between two parties.
+
+It’s used for:
+
+🔒 Authentication: Identify who the user is
+
+🔐 Authorization: Control access to resources
+
+🧠 JWT Structure
+A JWT has 3 parts (dot-separated):
+
+xxxxx.yyyyy.zzzzz
+Header: Algorithm & token type
+
+Payload: Claims (user data, like email, roles, etc.)
+
+Signature: Ensures token hasn’t been tampered with
+
+🔁 Flow of JWT Authentication:
+🔐 User logs in with username/password
+
+✅ If valid, the server generates a JWT and sends it back
+
+🌐 On every API call, the client sends JWT in the Authorization header
+
+🔎 Server validates the token
+
+🟢 If valid → Access granted
+
+🔧 Step-by-step setup
+
+1. Dependencies
+
+2. Key generation
+
+3. User registration & login
+
+4. JWT creation
+
+5. JWT validation
+
+6. Securing endpoints
+
+7. Authority-based access
+
+8. Testing with Swagger or Postman
+
+
+
+flow of the token generation:
+
+[Client sends login request] ---> [Controller (/auth/login)]
+        |
+        v
+[AuthenticationManager.authenticate()] ---> [UserDetailsService.loadUserByUsername()]
+        |
+        v
+[If success] ---> [TokenService.generateToken()]
+        |
+        v
+[JWT returned to client]  <--- [Signed with private RSA key]
+        |
+        v
+[Client sends request to protected endpoint with token in Authorization header]
+        |
+        v
+[Spring Security FilterChain extracts token, validates signature (public key)]
+        |
+        v
+[If valid] --> [Injects authenticated Jwt object into SecurityContext]
+        |
+        v
+[Controller method executes with @AuthenticationPrincipal Jwt, etc.]

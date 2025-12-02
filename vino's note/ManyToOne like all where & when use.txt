@@ -1,0 +1,150 @@
+🧩 1. @ManyToOne
+✅ When to use:
+When many records in your entity refer to one record in another entity.
+
+✅ Where to put:
+On the side that holds the foreign key in the database.
+
+That side is called the owning side of the relationship.
+
+✅ Example:
+@ManyToOne
+@JoinColumn(name = "stock_id")  // foreign key in this table
+private Stock stock;
+💡 Analogy:
+Many students (OrderItem) go to one school (Stock).
+
+Each student holds a reference to the school ID → school table.
+
+🧩 2. @OneToMany(mappedBy = "...")
+✅ When to use:
+To represent a list of related records in another table (the inverse of @ManyToOne).
+
+You want to say: “One parent has many children.”
+
+✅ Where to put:
+On the inverse side (non-owning side).
+
+Must specify mappedBy = "fieldName" — pointing to the owning side.
+
+✅ Example:
+@OneToMany(mappedBy = "stock")
+private List<OrderItem> orderItems;
+💡 Analogy:
+A school has many students.
+
+School doesn’t have the FK, but it can ask “which students belong to me?”
+
+🧩 3. @OneToOne
+✅ When to use:
+When one record is related to exactly one record in another table.
+
+Common in things like profile-user, passport-person, etc.
+
+✅ Where to put:
+On either side (owning side has @JoinColumn).
+
+Use mappedBy on the non-owning side.
+
+✅ Example:
+@OneToOne
+@JoinColumn(name = "profile_id")  // FK column
+private Profile profile;
+On inverse side:
+
+@OneToOne(mappedBy = "profile")
+private User user;
+🧩 4. @ManyToMany
+✅ When to use:
+When both sides can have multiple references to each other.
+
+Common in tag-post, student-course, etc.
+
+✅ Where to put:
+Usually on both sides.
+
+One side owns it with @JoinTable, the other side uses mappedBy.
+
+✅ Example:
+@ManyToMany
+@JoinTable(
+  name = "student_course",
+  joinColumns = @JoinColumn(name = "student_id"),
+  inverseJoinColumns = @JoinColumn(name = "course_id")
+)
+private List<Course> courses;
+Inverse side:
+
+
+@ManyToMany(mappedBy = "courses")
+private List<Student> students;
+🧩 5. @JoinColumn
+✅ When to use:
+On the owning side, to tell JPA which column is the foreign key.
+
+✅ Example:
+@ManyToOne
+@JoinColumn(name = "stock_id", referencedColumnName = "stockId")
+private Stock stock;
+💡 Analogy:
+The stock_id is like saying: "This is the locker number I use to reach the stock."
+
+🧩 6. mappedBy
+✅ When to use:
+On the non-owning (inverse) side of a relationship.
+
+Tells JPA: “The other side manages the relationship.”
+
+✅ Example:
+
+@OneToMany(mappedBy = "order")  // 'order' field in OrderItem
+private List<OrderItem> orderItems;
+
+
+
+| Annotation      | Used On           | Owns FK? | Use mappedBy?    | Description      |
+|----------------------|---------------------|----------|------------------|------------------|
+| @ManyToOne  | FK holder         | Yes     | No               | Many to one      |
+| @OneToMany  | Parent side       | No       | Yes              | One to many      |
+| @OneToOne     | Either side       | Yes/No   | No/Yes           | One to one       |
+| @ManyToMany| Both sides        | Yes      | Yes (on inverse) | Many to many     |
+| @JoinColumn    | Owning side    | Yes      | No               | Defines FK       |
+| mappedBy       | Inverse side only | No       | Yes              | References owner |
+
+
+
+✅ Real Entity Example
+
+@Entity
+public class OrderItem {
+    @ManyToOne
+    @JoinColumn(name = "stock_id")
+    private Stock stock;
+
+    @ManyToOne
+    @JoinColumn(name = "order_id")
+    private Order order;
+}
+
+@Entity
+public class Stock {
+    @OneToMany(mappedBy = "stock")
+    private List<OrderItem> orderItems;
+}
+
+@Entity
+public class Order {
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    private List<OrderItem> orderItems;
+}
+🧠 Final Analogy: JPA Relationship = Real World IDs
+@ManyToOne: People having a passport → FK is in Person
+
+@OneToMany: Passport Office asking "show me people with passport X"
+
+@OneToOne: Person and AadharCard
+
+@ManyToMany: Movies and Actors — both have multiple connections
+
+
+
